@@ -38,6 +38,7 @@ export default function Kiki() {
 
   const launcherRef = useRef(null);
   const panelRef = useRef(null);
+  const scrimRef = useRef(null);
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
   const nextIdRef = useRef(1);
@@ -60,6 +61,37 @@ export default function Kiki() {
   const openPanel = () => {
     setIsOpen(true);
   };
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const root = document.documentElement;
+    const prevPaddingRight = root.style.paddingRight;
+    const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+
+    if (scrollbarWidth > 0) {
+      root.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    root.classList.add('kiki-open');
+
+    const scrimEl = scrimRef.current;
+    const blockScroll = (event) => {
+      event.preventDefault();
+    };
+    if (scrimEl) {
+      scrimEl.addEventListener('wheel', blockScroll, { passive: false });
+      scrimEl.addEventListener('touchmove', blockScroll, { passive: false });
+    }
+
+    return () => {
+      if (scrimEl) {
+        scrimEl.removeEventListener('wheel', blockScroll);
+        scrimEl.removeEventListener('touchmove', blockScroll);
+      }
+      root.classList.remove('kiki-open');
+      root.style.paddingRight = prevPaddingRight;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -182,7 +214,7 @@ export default function Kiki() {
 
       {isOpen && (
         <>
-          <div className="kiki-scrim" onClick={closePanel} aria-hidden="true" />
+          <div ref={scrimRef} className="kiki-scrim" onClick={closePanel} aria-hidden="true" />
           <section
             id="kiki-panel"
             ref={panelRef}
