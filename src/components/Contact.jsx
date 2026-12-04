@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, CheckCircle2, Copy, Download } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Download, X } from 'lucide-react';
 import { CONTACT_DETAILS } from '../data/portfolioData';
 import { useRevealItems, useRevealOnScroll, revealDelay } from '../hooks/useRevealOnScroll';
 import './Contact.css';
@@ -19,8 +19,12 @@ export default function Contact() {
   const [error, setError] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [copiedId, setCopiedId] = useState('');
+  const [copyFailedId, setCopyFailedId] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const statusTimersRef = useRef([]);
+  const copyTimerRef = useRef(null);
   const emailDebounceRef = useRef(null);
+  const submitLockRef = useRef(false);
 
   const clearStatusTimers = () => {
     statusTimersRef.current.forEach(clearTimeout);
@@ -30,6 +34,7 @@ export default function Contact() {
   useEffect(() => {
     return () => {
       clearStatusTimers();
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (emailDebounceRef.current) clearTimeout(emailDebounceRef.current);
     };
   }, []);
@@ -39,14 +44,46 @@ export default function Contact() {
   const showEmailError = emailTouched && emailTrimmed.length > 0 && !isEmailValid;
 
   const handleCopy = async (id, value) => {
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
+      setCopyFailedId('');
       setCopiedId(id);
-      setTimeout(() => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
         setCopiedId((prev) => (prev === id ? '' : prev));
       }, 1800);
-    } catch {
-      // Clipboard API unavailable in restricted contexts
+    } else {
+      setCopiedId('');
+      setCopyFailedId(id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopyFailedId((prev) => (prev === id ? '' : prev));
+      }, 2200);
     }
   };
 
@@ -72,7 +109,21 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || submitLockRef.current) return;
+
+    if (honeypot) {
+      setForm({ name: '', email: '', message: '' });
+      setHoneypot('');
+      setEmailTouched(false);
+      setError('');
+      clearStatusTimers();
+      setStatusPhase('visible');
+      statusTimersRef.current.push(
+        setTimeout(() => setStatusPhase('fading'), 4200),
+        setTimeout(() => setStatusPhase('idle'), 4550),
+      );
+      return;
+    }
 
     const name = form.name.trim();
     const email = form.email.trim();
@@ -89,6 +140,7 @@ export default function Contact() {
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
     setError('');
     clearStatusTimers();
@@ -101,7 +153,7 @@ export default function Contact() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name, email, message, _gotcha: honeypot }),
       });
 
       if (!response.ok) {
@@ -124,6 +176,7 @@ export default function Contact() {
     } catch {
       setError('Network error while sending your message. Please try again.');
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -152,6 +205,7 @@ export default function Contact() {
               {CONTACT_DETAILS.map((item, idx) => {
                 const isExternal = item.href.startsWith('http');
                 const isCopied = copiedId === item.id;
+                const isCopyFailed = copyFailedId === item.id;
                 return (
                   <li
                     key={item.id}
@@ -173,15 +227,36 @@ export default function Contact() {
                         <button
                           type="button"
                           className="contact__copy-btn"
-                          aria-label={`Copy ${item.label.toLowerCase()}`}
-                          title={isCopied ? 'Copied!' : `Copy ${item.label.toLowerCase()}`}
+                          aria-label={
+                            isCopied
+                              ? `Copied ${item.label.toLowerCase()}`
+                              : isCopyFailed
+                                ? "Couldn't copy"
+                                : `Copy ${item.label.toLowerCase()}`
+                          }
+                          title={
+                            isCopied
+                              ? 'Copied!'
+                              : isCopyFailed
+                                ? "Couldn't copy"
+                                : `Copy ${item.label.toLowerCase()}`
+                          }
                           onClick={() => handleCopy(item.id, item.copyValue ?? item.value)}
                         >
                           {isCopied ? (
-                            <Check size={14} strokeWidth={2.2} />
+                            <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+                          ) : isCopyFailed ? (
+                            <X size={14} strokeWidth={2.2} aria-hidden="true" />
                           ) : (
-                            <Copy size={14} strokeWidth={2} />
+                            <Copy size={14} strokeWidth={2} aria-hidden="true" />
                           )}
+                          <span className="sr-only" role="status" aria-live="polite">
+                            {isCopied
+                              ? `Copied ${item.label.toLowerCase()}`
+                              : isCopyFailed
+                                ? "Couldn't copy"
+                                : ''}
+                          </span>
                         </button>
                       )}
                     </div>
@@ -212,6 +287,16 @@ export default function Contact() {
             <h3 className="contact__card-title">Send me a message</h3>
 
             <form className="contact__form" onSubmit={handleSubmit} noValidate>
+              <input
+                type="text"
+                name="_gotcha"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ display: 'none' }}
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
               <div className="contact__field">
                 <label htmlFor="contact-name">YOUR NAME</label>
                 <input
@@ -291,6 +376,7 @@ export default function Contact() {
                     statusPhase === 'fading' ? 'contact__status--fading' : ''
                   }`}
                   role="status"
+                  aria-live="polite"
                 >
                   <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
                   <span>Thanks! Your message has been sent.</span>

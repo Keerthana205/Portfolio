@@ -4,26 +4,59 @@
   right: 24px;
   bottom: 24px;
   z-index: 65;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  width: 56px;
+  height: 56px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 5px 18px 5px 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
   border-radius: var(--radius-pill);
-  background-color: var(--accent);
-  color: var(--text-dark);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 4px 4px 0px var(--kiki-shadow);
+  box-shadow:
+    0 0 0 4px rgba(143, 170, 200, 0.22),
+    0 10px 28px rgba(0, 0, 0, 0.5);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.kiki-launcher:hover {
-  transform: translate(-1px, -1px);
-  background-color: #a3bcd6;
+.kiki-launcher__ripple {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.kiki-launcher__ripple--intro {
+  animation: kiki-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+}
+
+.kiki-launcher__ripple--once {
+  animation: kiki-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes kiki-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.kiki-launcher:hover,
+.kiki-launcher:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.kiki-launcher:focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
 }
 
 .kiki-launcher--hidden {
@@ -32,18 +65,113 @@
   visibility: hidden;
 }
 
-.kiki-launcher__badge {
-  width: 32px;
-  height: 32px;
+.kiki-launcher__img {
+  width: 100%;
+  height: 100%;
   border-radius: var(--radius-pill);
-  background-color: var(--bg-primary);
+  object-fit: cover;
+  display: block;
+}
+
+/* Speech-bubble popup */
+.kiki-popup {
+  position: fixed;
+  right: 94px;
+  bottom: 32px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 16px;
+  background-color: var(--bg-surface-elevated);
+  border: 1.5px solid var(--accent);
   color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transform-origin: right center;
+  animation: kiki-popup-in 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kiki-popup__trigger {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kiki-popup__close {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 10px;
+  margin: -10px -6px -10px 0;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 800;
+  flex-shrink: 0;
+  transition: color 180ms ease;
+}
+
+.kiki-popup__close:hover,
+.kiki-popup__close:focus-visible {
+  color: var(--text-primary);
+}
+
+.kiki-popup::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background-color: var(--bg-surface-elevated);
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.kiki-popup--exit {
+  pointer-events: none;
+  animation: kiki-popup-out 200ms ease forwards;
+}
+
+@keyframes kiki-popup-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kiki-popup-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes kiki-popup-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Page scroll lock while Kiki is open */
@@ -51,6 +179,10 @@ html.kiki-open,
 html.kiki-open body {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+html.kiki-open .navbar__nav {
+  left: calc(50% - var(--kiki-scrollbar-w, 0px) / 2);
 }
 
 /* Scrim & Panel */
@@ -422,8 +554,26 @@ html.kiki-open body {
 
 @media (max-width: 768px) {
   .kiki-launcher {
+    width: 52px;
+    height: 52px;
     right: 16px;
     bottom: calc(var(--mobile-nav-height) + 12px);
+  }
+
+  .kiki-popup {
+    right: 16px;
+    bottom: calc(var(--mobile-nav-height) + 74px);
+    max-width: min(240px, calc(100vw - 32px));
+    transform-origin: bottom right;
+  }
+
+  .kiki-popup::after {
+    right: 20px;
+    top: auto;
+    bottom: -6px;
+    border-top: none;
+    border-bottom: 1.5px solid var(--accent);
+    transform: rotate(45deg);
   }
 
   .kiki-panel {
@@ -487,5 +637,14 @@ html.kiki-open body {
   .kiki-typing-dot {
     animation: none;
     transition: none;
+  }
+
+  .kiki-launcher__ripple {
+    display: none;
+    animation: none;
+  }
+
+  .kiki-popup {
+    animation: kiki-popup-fade-in 180ms ease forwards;
   }
 }

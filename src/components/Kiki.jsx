@@ -3,6 +3,22 @@ import { ArrowRight, X } from 'lucide-react';
 import { askKiki } from './kikiApi';
 import './Kiki.css';
 
+const POPUP_MESSAGES = ['Ask Kiki', 'Questions about my work?'];
+const POPUP_SESSION_KEY = 'kiki_popup_done';
+const POPUP_FIRST_DELAY_MS = 8000;
+const POPUP_VISIBLE_MS = 5000;
+const POPUP_GAP_MS = 30000;
+const POPUP_MAX_SHOWS = 4;
+const POPUP_EXIT_MS = 200;
+
+function isContactFieldFocused() {
+  const active = document.activeElement;
+  if (!active) return false;
+  const tag = active.tagName;
+  if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false;
+  return Boolean(active.closest('.contact__form'));
+}
+
 const SUGGESTED_CHIPS = [
   'What has she built?',
   "What's her tech stack?",
@@ -30,11 +46,21 @@ function renderFormattedText(text) {
   });
 }
 
-export default function Kiki() {
+export default function Kiki({ introDone = true }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [popupIndex, setPopupIndex] = useState(null);
+  const [popupExiting, setPopupExiting] = useState(false);
+  const [ripple, setRipple] = useState(null); // { key, repeat } | null
+  const [popupDismissed, setPopupDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(POPUP_SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const launcherRef = useRef(null);
   const panelRef = useRef(null);
@@ -43,11 +69,14 @@ export default function Kiki() {
   const messagesEndRef = useRef(null);
   const nextIdRef = useRef(1);
   const mountedRef = useRef(true);
+  const abortControllerRef = useRef(null);
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      abortControllerRef.current?.abort();
     };
   }, []);
 
@@ -58,9 +87,99 @@ export default function Kiki() {
     });
   }, []);
 
-  const openPanel = () => {
+  const markPopupDone = useCallback(() => {
+    setPopupIndex(null);
+    setPopupExiting(false);
+    setPopupDismissed(true);
+    try {
+      window.sessionStorage.setItem(POPUP_SESSION_KEY, '1');
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, []);
+
+  const openPanel = useCallback(() => {
+    markPopupDone();
     setIsOpen(true);
-  };
+  }, [markPopupDone]);
+
+  useEffect(() => {
+    if (!introDone || isOpen) {
+      setRipple(null);
+      return undefined;
+    }
+
+    const introTimer = setTimeout(() => {
+      setRipple({ key: 'intro', repeat: 3 });
+    }, 2000);
+
+    const clearTimer = setTimeout(() => {
+      setRipple((prev) => (prev?.key === 'intro' ? null : prev));
+    }, 2000 + 2400 * 3);
+
+    return () => {
+      clearTimeout(introTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [introDone, isOpen]);
+
+  useEffect(() => {
+    if (!introDone || isOpen || popupDismissed) return undefined;
+
+    const timers = [];
+    let cancelled = false;
+    let shownCount = 0;
+
+    const scheduleNext = (delayMs) => {
+      if (cancelled || shownCount >= POPUP_MAX_SHOWS) return;
+      timers.push(
+        setTimeout(() => {
+          if (cancelled) return;
+          if (isContactFieldFocused()) {
+            scheduleNext(POPUP_GAP_MS);
+            return;
+          }
+
+          const messageIdx = shownCount % POPUP_MESSAGES.length;
+          shownCount += 1;
+
+          setPopupExiting(false);
+          setPopupIndex(messageIdx);
+          setRipple({ key: `bubble-${shownCount}`, repeat: 1 });
+
+          timers.push(
+            setTimeout(() => {
+              setRipple((prev) => (prev?.key === `bubble-${shownCount}` ? null : prev));
+            }, 2400),
+          );
+
+          timers.push(
+            setTimeout(() => {
+              setPopupExiting(true);
+              timers.push(
+                setTimeout(() => {
+                  setPopupIndex(null);
+                  setPopupExiting(false);
+                  if (shownCount >= POPUP_MAX_SHOWS) {
+                    markPopupDone();
+                  } else {
+                    scheduleNext(POPUP_GAP_MS);
+                  }
+                }, POPUP_EXIT_MS),
+              );
+            }, POPUP_VISIBLE_MS),
+          );
+        }, delayMs),
+      );
+    };
+
+    scheduleNext(POPUP_FIRST_DELAY_MS);
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [introDone, isOpen, popupDismissed, markPopupDone]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -71,6 +190,7 @@ export default function Kiki() {
 
     if (scrollbarWidth > 0) {
       root.style.paddingRight = `${scrollbarWidth}px`;
+      root.style.setProperty('--kiki-scrollbar-w', `${scrollbarWidth}px`);
     }
     root.classList.add('kiki-open');
 
@@ -90,6 +210,7 @@ export default function Kiki() {
       }
       root.classList.remove('kiki-open');
       root.style.paddingRight = prevPaddingRight;
+      root.style.removeProperty('--kiki-scrollbar-w');
     };
   }, [isOpen]);
 
@@ -145,7 +266,12 @@ export default function Kiki() {
 
   const sendMessage = async (rawText) => {
     const trimmed = rawText.trim().slice(0, MAX_INPUT_LENGTH);
-    if (!trimmed || isLoading) return;
+    if (!trimmed || isLoading || inFlightRef.current) return;
+
+    inFlightRef.current = true;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     const userMsg = {
       id: `user-${nextIdRef.current++}`,
@@ -158,21 +284,32 @@ export default function Kiki() {
     setInput('');
     setIsLoading(true);
 
+    const conversationTurns = nextHistory.filter((msg) => msg.id !== 'welcome');
+    const firstUserIdx = conversationTurns.findIndex((msg) => msg.role === 'user');
+    const apiMessages =
+      firstUserIdx >= 0
+        ? conversationTurns
+            .slice(firstUserIdx)
+            .map(({ role, content, text }) => ({ role, content: content ?? text }))
+        : [];
+
     try {
-      const response = await askKiki(
-        nextHistory.map(({ role, text }) => ({ role, content: text })),
-      );
-      if (!mountedRef.current) return;
+      const response = await askKiki(apiMessages, { signal: controller.signal });
+      if (!mountedRef.current || controller.signal.aborted) return;
+
+      if (!response?.reply) {
+        throw new Error('Missing reply');
+      }
 
       const assistantMsg = {
         id: `assistant-${nextIdRef.current++}`,
         role: 'assistant',
-        text: response?.reply || 'Placeholder reply.',
-        link: response?.link || null,
+        text: response.reply,
+        link: response.link || null,
       };
       setMessages((prev) => [...prev, assistantMsg]);
-    } catch {
-      if (!mountedRef.current) return;
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted || !mountedRef.current) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -183,6 +320,10 @@ export default function Kiki() {
         },
       ]);
     } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      inFlightRef.current = false;
       if (mountedRef.current) {
         setIsLoading(false);
       }
@@ -196,20 +337,51 @@ export default function Kiki() {
 
   return (
     <>
+      {!isOpen && popupIndex !== null && (
+        <div className={`kiki-popup ${popupExiting ? 'kiki-popup--exit' : ''}`} role="status">
+          <button type="button" className="kiki-popup__trigger" onClick={openPanel}>
+            {POPUP_MESSAGES[popupIndex]}
+          </button>
+          <button
+            type="button"
+            className="kiki-popup__close"
+            aria-label="Dismiss message"
+            onClick={markPopupDone}
+          >
+            <X size={14} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       <button
         ref={launcherRef}
         type="button"
         className={`kiki-launcher ${isOpen ? 'kiki-launcher--hidden' : ''}`}
+        aria-label="Chat with Kiki, AI assistant"
         aria-expanded={isOpen}
         aria-controls="kiki-panel"
         aria-hidden={isOpen || undefined}
         tabIndex={isOpen ? -1 : undefined}
         onClick={openPanel}
       >
-        <span className="kiki-launcher__badge" aria-hidden="true">
-          K
-        </span>
-        <span className="kiki-launcher__label">Ask Kiki</span>
+        {ripple && (
+          <span
+            key={ripple.key}
+            className={`kiki-launcher__ripple ${
+              ripple.repeat === 3
+                ? 'kiki-launcher__ripple--intro'
+                : 'kiki-launcher__ripple--once'
+            }`}
+            aria-hidden="true"
+          />
+        )}
+        <img
+          src="/kiki-icon.png"
+          alt=""
+          width={56}
+          height={56}
+          className="kiki-launcher__img"
+        />
       </button>
 
       {isOpen && (
@@ -245,7 +417,7 @@ export default function Kiki() {
               </button>
             </header>
 
-            <div className="kiki-messages" aria-live="polite">
+            <div className="kiki-messages" aria-live="polite" aria-relevant="additions">
               {messages.map((msg, idx) => {
                 const isUser = msg.role === 'user';
                 return (
@@ -288,11 +460,12 @@ export default function Kiki() {
               {isLoading && (
                 <div
                   className="kiki-bubble kiki-bubble--assistant kiki-bubble--typing"
-                  aria-label="Kiki is typing"
+                  role="status"
                 >
-                  <span className="kiki-typing-dot" />
-                  <span className="kiki-typing-dot" />
-                  <span className="kiki-typing-dot" />
+                  <span className="sr-only">Kiki is typing</span>
+                  <span className="kiki-typing-dot" aria-hidden="true" />
+                  <span className="kiki-typing-dot" aria-hidden="true" />
+                  <span className="kiki-typing-dot" aria-hidden="true" />
                 </div>
               )}
 

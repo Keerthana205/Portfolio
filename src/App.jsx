@@ -17,6 +17,12 @@ const INTRO_SEEN_KEY = 'kd_intro_seen';
 export default function App() {
   useAnchorJump();
   const [introDone, setIntroDone] = useState(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return true;
+    }
     try {
       return window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
     } catch {
@@ -95,7 +101,7 @@ export default function App() {
         </main>
         <Contact />
         <MobileBottomNav />
-        <Kiki />
+        <Kiki introDone={introDone} />
       </div>
     </>
   );

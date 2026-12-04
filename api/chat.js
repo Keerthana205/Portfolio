@@ -10,6 +10,16 @@ const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const MAX_MESSAGES = 8;
 const MAX_CONTENT_LENGTH = 500;
+const FETCH_TIMEOUT_MS = 15000;
+const MODEL_REGEX = /^[a-zA-Z0-9._-]+$/;
+const BLOCKED_FINISH_REASONS = new Set([
+  'SAFETY',
+  'RECITATION',
+  'BLOCKLIST',
+  'PROHIBITED_CONTENT',
+  'SPII',
+  'OTHER',
+]);
 
 const rateLimitStore = new Map();
 
@@ -21,9 +31,13 @@ const LINK_MAP = {
 };
 
 function getClientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
+  const vercelIp = req.headers['x-vercel-forwarded-for'];
+  if (typeof vercelIp === 'string' && vercelIp.length > 0) {
+    return vercelIp.split(',')[0].trim();
+  }
+  const realIp = req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.length > 0) {
+    return realIp.trim();
   }
   return req.socket?.remoteAddress || 'unknown';
 }
@@ -133,10 +147,49 @@ function extractReplyAndLink(rawText) {
   return { reply, link };
 }
 
+function stripWww(host) {
+  return host.replace(/^www\./, '');
+}
+
+function isAllowedOrigin(req) {
+  const source = req.headers.origin || req.headers.referer;
+  const isDev = process.env.NODE_ENV !== 'production';
+
+  if (!source) {
+    return isDev;
+  }
+
+  const candidateHosts = [req.headers['x-forwarded-host'], req.headers.host]
+    .filter((v) => typeof v === 'string' && v.length > 0)
+    .flatMap((v) => v.split(','))
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
+
+  try {
+    const parsed = new URL(source);
+    const sourceHost = parsed.host.toLowerCase();
+    const isLocalSource =
+      parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+
+    if (isDev && isLocalSource) return true;
+
+    return candidateHosts.some(
+      (reqHost) =>
+        sourceHost === reqHost || stripWww(sourceHost) === stripWww(reqHost),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  if (!isAllowedOrigin(req)) {
+    return res.status(403).json({ error: 'Requests from this origin are not allowed.' });
   }
 
   const ip = getClientIp(req);
@@ -146,7 +199,7 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim();
-  if (!apiKey || !model) {
+  if (!apiKey || !model || !MODEL_REGEX.test(model)) {
     return res.status(500).json({ error: 'Chat service is not configured.' });
   }
 
@@ -183,6 +236,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Last message must be from user.' });
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model,
@@ -190,6 +246,7 @@ export default async function handler(req, res) {
 
     const upstream = await fetch(endpoint, {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey,
@@ -214,9 +271,19 @@ export default async function handler(req, res) {
     }
 
     const data = await upstream.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const candidates = data?.candidates;
+    const candidate = Array.isArray(candidates) ? candidates[0] : null;
+    const finishReason = candidate?.finishReason;
+    const rawText = candidate?.content?.parts?.[0]?.text;
 
-    if (!rawText || typeof rawText !== 'string' || data?.promptFeedback?.blockReason) {
+    if (
+      !Array.isArray(candidates) ||
+      candidates.length === 0 ||
+      !rawText ||
+      typeof rawText !== 'string' ||
+      data?.promptFeedback?.blockReason ||
+      (finishReason && BLOCKED_FINISH_REASONS.has(finishReason))
+    ) {
       return res.status(500).json({ error: 'Unable to generate a response right now.' });
     }
 
@@ -228,5 +295,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply, link });
   } catch {
     return res.status(500).json({ error: 'Unable to generate a response right now.' });
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

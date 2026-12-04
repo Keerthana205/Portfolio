@@ -1,11 +1,9 @@
-import { useEffect, useRef } from 'react';
-
 const subscribers = new Set();
 let rafId = null;
 
 function flushFrame() {
   rafId = null;
-  subscribers.forEach((cb) => {
+  Array.from(subscribers).forEach((cb) => {
     cb();
   });
 }
@@ -40,18 +38,4 @@ export function subscribeScrollFrame(callback) {
       }
     }
   };
-}
-
-/**
- * React hook wrapper around subscribeScrollFrame.
- */
-export function useScrollFrame(callback, enabled = true) {
-  const callbackRef = useRef(callback);
-  callbackRef.current = callback;
-
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const runner = () => callbackRef.current();
-    return subscribeScrollFrame(runner);
-  }, [enabled]);
 }

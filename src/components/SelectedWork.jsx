@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
 import { useRevealItems, useRevealOnScroll, revealDelay } from '../hooks/useRevealOnScroll';
+import { subscribeScrollFrame } from '../hooks/useScrollFrame';
 import './SelectedWork.css';
 
 function ProjectPreview({ project, phase, liveRegion = false }) {
@@ -105,7 +106,7 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
                 <a
                   href={project.liveUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="pill-btn pill-btn--dark work__cta"
                 >
                   Live demo <ArrowUpRight size={15} strokeWidth={2} />
@@ -115,7 +116,7 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
                 <a
                   href={project.repoUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={hasLiveUrl ? 'work__live-link' : 'pill-btn pill-btn--dark work__cta'}
                 >
                   GitHub repo <ArrowUpRight size={hasLiveUrl ? 14 : 15} strokeWidth={2} />
@@ -228,14 +229,16 @@ export default function SelectedWork() {
       }
     };
 
-    const onResize = () => {
+    let lastWidth = window.innerWidth;
+    const onFrame = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       maxPreviewHeightRef.current = 0;
       updateMobileMinHeight();
     };
 
     updateMobileMinHeight();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return subscribeScrollFrame(onFrame);
   }, [isMobile, selectedId]);
 
   const handleSelectProject = (nextId) => {

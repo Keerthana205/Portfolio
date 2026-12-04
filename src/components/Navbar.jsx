@@ -27,9 +27,13 @@ export function FloatingNav() {
   }, [activeId, measureIndicator]);
 
   useEffect(() => {
-    const handleResize = () => measureIndicator(activeId);
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => window.removeEventListener('resize', handleResize);
+    let lastWidth = window.innerWidth;
+    const handleFrame = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      measureIndicator(activeId);
+    };
+    return subscribeScrollFrame(handleFrame);
   }, [activeId, measureIndicator]);
 
   useEffect(() => {

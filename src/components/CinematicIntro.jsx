@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import './CinematicIntro.css';
 
 const TOTAL_SQUARES = 9;
@@ -9,7 +10,6 @@ export default function CinematicIntro({ onComplete }) {
   const [isExiting, setIsExiting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
-  const skipBtnRef = useRef(null);
   const timersRef = useRef([]);
   const exitingRef = useRef(false);
   const completedRef = useRef(false);
@@ -47,6 +47,9 @@ export default function CinematicIntro({ onComplete }) {
       return undefined;
     }
 
+    exitingRef.current = false;
+    completedRef.current = false;
+
     prevOverflowRef.current = {
       html: document.documentElement.style.overflow,
       body: document.body.style.overflow,
@@ -57,10 +60,10 @@ export default function CinematicIntro({ onComplete }) {
     timersRef.current = [
       setTimeout(() => setFilledCount(1), 260),
       setTimeout(() => setFilledCount(2), 560),
-      setTimeout(() => setShowSkip(true), 600),
       setTimeout(() => setFilledCount(3), 860),
       setTimeout(() => setFilledCount(4), 1160),
       setTimeout(() => setFilledCount(5), 1460),
+      setTimeout(() => setShowSkip(true), 1500),
       setTimeout(() => setFilledCount(6), 1760),
       setTimeout(() => setFilledCount(7), 2060),
       setTimeout(() => setFilledCount(8), 2360),
@@ -73,9 +76,15 @@ export default function CinematicIntro({ onComplete }) {
     ];
 
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' || e.key === 'Enter') {
+      if (e.key === 'Escape') {
         e.preventDefault();
         handleSkip();
+      } else if (e.key === 'Enter') {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          handleSkip();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -87,12 +96,6 @@ export default function CinematicIntro({ onComplete }) {
       document.body.style.overflow = prevOverflowRef.current.body;
     };
   }, [clearAllTimers, finishIntro, handleSkip]);
-
-  useEffect(() => {
-    if (showSkip && !isExiting && !isDone) {
-      skipBtnRef.current?.focus({ preventScroll: true });
-    }
-  }, [showSkip, isExiting, isDone]);
 
   if (isDone) return null;
 
@@ -154,7 +157,6 @@ export default function CinematicIntro({ onComplete }) {
       </div>
 
       <button
-        ref={skipBtnRef}
         type="button"
         aria-label="Skip intro"
         className={`intro-skip ${showSkip && !isExiting ? 'intro-skip--visible' : ''} ${
@@ -162,7 +164,8 @@ export default function CinematicIntro({ onComplete }) {
         }`}
         onClick={handleSkip}
       >
-        Skip
+        <span className="intro-skip__label">Skip</span>
+        <ArrowRight size={16} strokeWidth={1.8} className="intro-skip__arrow" aria-hidden="true" />
       </button>
     </>
   );

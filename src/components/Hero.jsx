@@ -96,9 +96,11 @@ export default function Hero() {
     return -1;
   });
   const [typedChars, setTypedChars] = useState(0);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
 
+  const heroRef = useRef(null);
   const timersRef = useRef([]);
-  const isInitialMountRef = useRef(true);
+  const prevStateRef = useRef({ view: 0, replay: 0 });
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
@@ -108,12 +110,26 @@ export default function Hero() {
   const triggerReplay = useCallback(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     clearTimers();
-    isInitialMountRef.current = true;
     setIsCodeExiting(false);
     setActiveViewIndex(0);
     setDisplayedViewIndex(0);
     setReplayKey((prev) => prev + 1);
   }, [clearTimers]);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        setIsHeroVisible(visible);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleHomeClick = (e) => {
@@ -192,8 +208,15 @@ export default function Hero() {
       return clearTimers;
     }
 
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false;
+    if (!isHeroVisible) {
+      return clearTimers;
+    }
+
+    const isSameView =
+      prevStateRef.current.view === activeViewIndex &&
+      prevStateRef.current.replay === replayKey;
+
+    if (isSameView) {
       setIsCodeExiting(false);
       setDisplayedViewIndex(activeViewIndex);
       setActiveLine(-1);
@@ -201,6 +224,16 @@ export default function Hero() {
       return clearTimers;
     }
 
+    if (prevStateRef.current.replay !== replayKey) {
+      prevStateRef.current = { view: activeViewIndex, replay: replayKey };
+      setIsCodeExiting(false);
+      setDisplayedViewIndex(activeViewIndex);
+      setActiveLine(-1);
+      scheduleTyping(activeViewIndex, 480);
+      return clearTimers;
+    }
+
+    prevStateRef.current = { view: activeViewIndex, replay: replayKey };
     setIsCodeExiting(true);
 
     timersRef.current.push(
@@ -209,17 +242,17 @@ export default function Hero() {
         setDisplayedViewIndex(activeViewIndex);
         setActiveLine(-1);
         scheduleTyping(activeViewIndex, 280);
-      }, 200)
+      }, 200),
     );
 
     return clearTimers;
-  }, [activeViewIndex, replayKey, clearTimers, scheduleTyping]);
+  }, [activeViewIndex, replayKey, isHeroVisible, clearTimers, scheduleTyping]);
 
   const displayedView = CODE_VIEWS[displayedViewIndex];
   const activeView = CODE_VIEWS[activeViewIndex];
 
   return (
-    <section className="hero">
+    <section ref={heroRef} className="hero">
       <div className="container">
         <h1
           className="hero__title"
