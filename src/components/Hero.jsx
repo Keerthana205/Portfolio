@@ -254,6 +254,7 @@ export default function Hero() {
   return (
     <section ref={heroRef} className="hero">
       <div className="container">
+        <p className="hero__greeting">Hi, I&apos;m</p>
         <h1
           className="hero__title"
           aria-label={`${SITE_META.nameFirst} ${SITE_META.nameLast}.`}
