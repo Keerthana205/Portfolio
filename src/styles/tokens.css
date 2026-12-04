@@ -1,0 +1,46 @@
+:root {
+  /* Backgrounds & Surfaces */
+  --bg-primary: #0d0d0d;
+  --bg-surface: #18181a;
+  --bg-surface-elevated: #1c1c1e;
+  --bg-input: #242427;
+  --bg-cream: #f4f2ec;
+  --bg-accent: #8faac8;
+  --bg-lavender: #a599ff;
+
+  /* Text Colors */
+  --text-primary: #f5f4ef;
+  --text-secondary: #9a9a9e;
+  --text-muted: #8d8d93;
+  --text-dark: #0d0d0d;
+  --text-dark-muted: rgba(13, 13, 13, 0.78);
+
+  /* Accents & Borders */
+  --accent: #8faac8;
+  --kiki-shadow: #4a627d;
+  --border-dark: rgba(255, 255, 255, 0.14);
+  --border-dark-subtle: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(13, 13, 13, 0.25);
+  --border-light-strong: rgba(13, 13, 13, 0.85);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --container-max: 1520px;
+  --container-pad: clamp(28px, 3.8vw, 64px);
+  --mobile-nav-height: calc(68px + env(safe-area-inset-bottom, 0px));
+
+  /* Radii & Shadows */
+  --radius-pill: 9999px;
+  --radius-card: 18px;
+  --radius-card-lg: 24px;
+  --radius-input: 10px;
+  --shadow-offset-light: 6px 6px 0px #f4f2ec;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
