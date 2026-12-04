@@ -145,7 +145,7 @@ export default function Navbar() {
           onClick={handleHomeClick}
         >
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt={SITE_META.monogram}
             className="navbar__logo-img"
           />

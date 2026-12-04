@@ -376,7 +376,7 @@ export default function Kiki({ introDone = true }) {
           />
         )}
         <img
-          src="/kiki-icon.png"
+          src="/kiki-icon.webp"
           alt=""
           width={56}
           height={56}
