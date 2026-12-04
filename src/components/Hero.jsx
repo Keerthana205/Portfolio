@@ -254,7 +254,7 @@ export default function Hero() {
   return (
     <section ref={heroRef} className="hero">
       <div className="container">
-        <p className="hero__greeting">Hi, I&apos;m</p>
+        <p className="hero__greeting">Hi, I&rsquo;m</p>
         <h1
           className="hero__title"
           aria-label={`${SITE_META.nameFirst} ${SITE_META.nameLast}.`}
@@ -328,9 +328,28 @@ export default function Hero() {
                         aria-pressed={isActive}
                         aria-label={`Show ${view.label} (${view.lang})`}
                         className={`hero__dot ${isActive ? 'hero__dot--active' : ''}`}
-                        onClick={() => {
-                          if (idx !== activeViewIndex) {
-                            setActiveViewIndex(idx);
+                        onClick={(event) => {
+                          let nextIndex = idx;
+                          if (event.detail > 0) {
+                            const dots = Array.from(
+                              event.currentTarget.parentElement.querySelectorAll('.hero__dot'),
+                            );
+                            nextIndex = dots.reduce((nearestIndex, dot, dotIndex) => {
+                              const bounds = dot.getBoundingClientRect();
+                              const distance = Math.hypot(
+                                event.clientX - (bounds.left + bounds.width / 2),
+                                event.clientY - (bounds.top + bounds.height / 2),
+                              );
+                              const nearestBounds = dots[nearestIndex].getBoundingClientRect();
+                              const nearestDistance = Math.hypot(
+                                event.clientX - (nearestBounds.left + nearestBounds.width / 2),
+                                event.clientY - (nearestBounds.top + nearestBounds.height / 2),
+                              );
+                              return distance < nearestDistance ? dotIndex : nearestIndex;
+                            }, 0);
+                          }
+                          if (nextIndex !== activeViewIndex) {
+                            setActiveViewIndex(nextIndex);
                           }
                         }}
                       />

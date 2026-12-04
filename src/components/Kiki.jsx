@@ -420,6 +420,7 @@ export default function Kiki({ introDone = true }) {
             <div className="kiki-messages" aria-live="polite" aria-relevant="additions">
               {messages.map((msg, idx) => {
                 const isUser = msg.role === 'user';
+                const isExternalLink = /^https?:\/\//i.test(msg.link?.href ?? '');
                 return (
                   <div key={msg.id} className="kiki-thread-item">
                     <div
@@ -431,6 +432,7 @@ export default function Kiki({ introDone = true }) {
                       {!isUser && msg.link?.href && (
                         <a
                           href={msg.link.href}
+                          rel={isExternalLink ? 'noopener noreferrer' : undefined}
                           className="kiki-bubble__link"
                           onClick={closePanel}
                         >

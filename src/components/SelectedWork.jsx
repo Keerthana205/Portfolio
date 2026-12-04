@@ -105,6 +105,7 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
               {hasLiveUrl && (
                 <a
                   href={project.liveUrl}
+                  aria-label={`Open ${project.title} live demo`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="pill-btn pill-btn--dark work__cta"
@@ -115,6 +116,7 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
               {hasRepoUrl && (
                 <a
                   href={project.repoUrl}
+                  aria-label={`View ${project.title} repository on GitHub`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={hasLiveUrl ? 'work__live-link' : 'pill-btn pill-btn--dark work__cta'}

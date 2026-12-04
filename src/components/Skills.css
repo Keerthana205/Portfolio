@@ -118,8 +118,8 @@
 
 @media (min-width: 769px) and (pointer: fine) {
   .skills__filter-pill {
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
   }
 }
 

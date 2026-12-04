@@ -37,12 +37,6 @@
   max-width: 430px;
 }
 
-.about__panel-slot {
-  min-height: 365px;
-  display: flex;
-  align-items: flex-start;
-}
-
 .about__tabs {
   display: flex;
   align-items: center;
@@ -78,7 +72,7 @@
 
 @media (min-width: 769px) and (pointer: fine) {
   .about__tab {
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 
@@ -401,11 +395,7 @@ html.is-jumping .about__timeline-content {
     max-width: 100%;
   }
 
-  .about__panel-slot {
-    min-height: 0;
-  }
-
-  .about__tabs {
+.about__tabs {
     flex-wrap: wrap;
     gap: 8px;
   }

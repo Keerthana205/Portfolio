@@ -129,7 +129,7 @@
   .navbar__link::before {
     content: '';
     position: absolute;
-    inset: -4px 0;
+    inset: -7px 0;
   }
 }
 

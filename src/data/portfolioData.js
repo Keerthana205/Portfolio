@@ -3,7 +3,6 @@ export const SITE_META = {
   nameFirst: 'Keerthana',
   nameLast: 'Devan',
   eyebrow: 'B.TECH CSE — COLLEGE OF ENGINEERING CHERTHALA — 2027',
-  statusBadge: 'OPEN TO SOFTWARE ENGINEER ROLES',
   heroLead: 'I turn ideas into thoughtfully engineered digital experiences.',
   heroSub:
     "I like understanding how things work, then breaking the hard parts down until they're solved.",
