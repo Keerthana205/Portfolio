@@ -152,7 +152,7 @@ export default function Navbar() {
         </a>
 
         <a
-          href="/resume.pdf"
+          href="/Keerthana_Devan_Resume.pdf"
           download="Keerthana_Devan_Resume.pdf"
           className="pill-btn pill-btn--accent navbar__resume"
         >

@@ -104,7 +104,7 @@ function buildKnowledgeText() {
     `ABOUT:\n${aboutLines}`,
     `PROJECTS:\n${projectLines}`,
     `SKILLS: ${skillLines}`,
-    `CONTACT: ${contactLines} | Contact form on site (#contact) and Resume PDF (/resume.pdf)`,
+    `CONTACT: ${contactLines} | Contact form on site (#contact) and Resume PDF (/Keerthana_Devan_Resume.pdf)`,
   ].join('\n\n');
 }
 

@@ -51,10 +51,10 @@
 .intro-layer--k,
 .intro-layer--d {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(18px);
   transition:
-    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 800ms cubic-bezier(0.33, 1, 0.68, 1),
+    transform 800ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .intro-layer--visible {
@@ -66,8 +66,8 @@
   clip-path: inset(0 100% 0 0);
   opacity: 0;
   transition:
-    clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 140ms ease;
+    clip-path 1000ms cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 300ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .intro-layer--swoosh-visible {
@@ -80,8 +80,8 @@
   transform: scale(0.45);
   opacity: 0;
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease;
+    transform 700ms cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 500ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .intro-layer--star-visible {
@@ -110,7 +110,7 @@
   height: 14px;
   border-radius: 0;
   background-color: rgba(143, 170, 200, 0.16);
-  transition: background-color 240ms ease;
+  transition: background-color 400ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .intro-bar--filled {

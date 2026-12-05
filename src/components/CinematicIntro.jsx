@@ -4,7 +4,7 @@ import './CinematicIntro.css';
 
 const TOTAL_SQUARES = 9;
 
-export default function CinematicIntro({ onComplete }) {
+export default function CinematicIntro({ onComplete, onExitStart }) {
   const [filledCount, setFilledCount] = useState(0);
   const [showSkip, setShowSkip] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
@@ -16,6 +16,8 @@ export default function CinematicIntro({ onComplete }) {
   const prevOverflowRef = useRef({ html: '', body: '' });
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onExitStartRef = useRef(onExitStart);
+  onExitStartRef.current = onExitStart;
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
@@ -35,6 +37,7 @@ export default function CinematicIntro({ onComplete }) {
     if (exitingRef.current || completedRef.current) return;
     exitingRef.current = true;
     clearAllTimers();
+    onExitStartRef.current?.();
     setIsExiting(true);
     timersRef.current.push(setTimeout(finishIntro, 600));
   }, [clearAllTimers, finishIntro]);
@@ -59,20 +62,21 @@ export default function CinematicIntro({ onComplete }) {
 
     timersRef.current = [
       setTimeout(() => setFilledCount(1), 260),
-      setTimeout(() => setFilledCount(2), 560),
-      setTimeout(() => setFilledCount(3), 860),
-      setTimeout(() => setFilledCount(4), 1160),
-      setTimeout(() => setFilledCount(5), 1460),
-      setTimeout(() => setShowSkip(true), 1500),
-      setTimeout(() => setFilledCount(6), 1760),
-      setTimeout(() => setFilledCount(7), 2060),
-      setTimeout(() => setFilledCount(8), 2360),
-      setTimeout(() => setFilledCount(9), 2660),
+      setTimeout(() => setFilledCount(2), 640),
+      setTimeout(() => setFilledCount(3), 1020),
+      setTimeout(() => setFilledCount(4), 1400),
+      setTimeout(() => setFilledCount(5), 1780),
+      setTimeout(() => setShowSkip(true), 600),
+      setTimeout(() => setFilledCount(6), 2160),
+      setTimeout(() => setFilledCount(7), 2540),
+      setTimeout(() => setFilledCount(8), 2920),
+      setTimeout(() => setFilledCount(9), 3300),
       setTimeout(() => {
         exitingRef.current = true;
+        onExitStartRef.current?.();
         setIsExiting(true);
-      }, 3080),
-      setTimeout(finishIntro, 3680),
+      }, 3700),
+      setTimeout(finishIntro, 4400),
     ];
 
     const onKeyDown = (e) => {

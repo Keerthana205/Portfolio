@@ -29,6 +29,7 @@ export default function App() {
       return false;
     }
   });
+  const [heroReveal, setHeroReveal] = useState(() => introDone);
 
   const handleIntroComplete = useCallback(() => {
     try {
@@ -81,8 +82,10 @@ export default function App() {
 
   return (
     <>
-      {!introDone && <CinematicIntro onComplete={handleIntroComplete} />}
-      <div inert={!introDone}>
+      {!introDone && (
+        <CinematicIntro onComplete={handleIntroComplete} onExitStart={() => setHeroReveal(true)} />
+      )}
+      <div inert={!introDone} className={heroReveal ? 'intro-done' : 'intro-pending'}>
         <a href="#about" className="skip-link">
           Skip to content
         </a>

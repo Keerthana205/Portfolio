@@ -267,7 +267,7 @@ export default function Contact() {
 
             <a
               ref={resumeRef}
-              href="/resume.pdf"
+              href="/Keerthana_Devan_Resume.pdf"
               download="Keerthana_Devan_Resume.pdf"
               style={{ '--reveal-delay': revealDelay(2) }}
               className={`pill-btn pill-btn--dark contact__resume-btn reveal ${

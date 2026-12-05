@@ -264,7 +264,7 @@ export default function Hero() {
               <span
                 key={`first-${idx}`}
                 className="hero__letter"
-                style={{ animationDelay: `${idx * 80}ms` }}
+                style={{ animationDelay: `${idx * 55}ms` }}
               >
                 {char}
               </span>
@@ -277,7 +277,7 @@ export default function Hero() {
                 <span
                   key={`last-${idx}`}
                   className="hero__letter"
-                  style={{ animationDelay: `${(FIRST_LETTERS.length + idx) * 80}ms` }}
+                  style={{ animationDelay: `${(FIRST_LETTERS.length + idx) * 55}ms` }}
                 >
                   {char}
                 </span>
@@ -287,7 +287,7 @@ export default function Hero() {
               <span
                 className="hero__letter"
                 style={{
-                  animationDelay: `${(FIRST_LETTERS.length + LAST_ACCENT_LETTERS.length) * 80}ms`,
+                  animationDelay: `${(FIRST_LETTERS.length + LAST_ACCENT_LETTERS.length) * 55}ms`,
                 }}
               >
                 .

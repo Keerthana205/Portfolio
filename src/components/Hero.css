@@ -52,8 +52,13 @@
   opacity: 0;
   transform: translateY(28px);
   filter: blur(10px);
-  animation: hero-letter-reveal 1000ms cubic-bezier(0.36, -0.22, 0.22, 1) forwards;
+  animation: hero-letter-reveal 800ms cubic-bezier(0.36, -0.22, 0.22, 1) forwards;
   will-change: transform, opacity, filter;
+}
+
+.intro-pending .hero__greeting,
+.intro-pending .hero__letter {
+  animation-play-state: paused;
 }
 
 @keyframes hero-letter-reveal {

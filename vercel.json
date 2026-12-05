@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/resume.pdf",
+      "destination": "/Keerthana_Devan_Resume.pdf",
+      "permanent": true
+    }
+  ]
+}
