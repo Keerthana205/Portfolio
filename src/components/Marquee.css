@@ -83,10 +83,3 @@
     animation: none;
   }
 }
-
-@media (max-width: 768px) and (max-height: 720px) {
-  .marquee-section {
-    padding: 10px 0 calc(var(--mobile-nav-height) + 16px);
-    margin-top: -4px;
-  }
-}
