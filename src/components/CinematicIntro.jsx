@@ -62,21 +62,21 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
 
     timersRef.current = [
       setTimeout(() => setFilledCount(1), 260),
-      setTimeout(() => setFilledCount(2), 640),
-      setTimeout(() => setFilledCount(3), 1020),
-      setTimeout(() => setFilledCount(4), 1400),
-      setTimeout(() => setFilledCount(5), 1780),
+      setTimeout(() => setFilledCount(2), 590),
+      setTimeout(() => setFilledCount(3), 920),
+      setTimeout(() => setFilledCount(4), 1250),
+      setTimeout(() => setFilledCount(5), 1580),
       setTimeout(() => setShowSkip(true), 600),
-      setTimeout(() => setFilledCount(6), 2160),
-      setTimeout(() => setFilledCount(7), 2540),
-      setTimeout(() => setFilledCount(8), 2920),
-      setTimeout(() => setFilledCount(9), 3300),
+      setTimeout(() => setFilledCount(6), 1910),
+      setTimeout(() => setFilledCount(7), 2240),
+      setTimeout(() => setFilledCount(8), 2570),
+      setTimeout(() => setFilledCount(9), 2900),
       setTimeout(() => {
         exitingRef.current = true;
         onExitStartRef.current?.();
         setIsExiting(true);
-      }, 3700),
-      setTimeout(finishIntro, 4400),
+      }, 3300),
+      setTimeout(finishIntro, 3900),
     ];
 
     const onKeyDown = (e) => {
