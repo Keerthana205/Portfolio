@@ -6,7 +6,43 @@
   padding: 0;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+a *,
+button,
+button *,
+[role='button'],
+[role='button'] *,
+[role='tab'],
+[role='tab'] *,
+summary,
+label,
+.pill-btn,
+.pill-btn *,
+.kiki-scrim,
+img,
+svg {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -37,6 +73,19 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+html.intro-flying .navbar__logo-img {
+  opacity: 0;
+}
+
+.navbar__logo-img {
+  transition: opacity 220ms ease;
+}
+
+html.intro-flying .navbar__monogram,
+html.intro-landing .navbar__monogram {
+  pointer-events: none;
 }
 
 .skip-link {

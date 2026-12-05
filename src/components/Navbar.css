@@ -12,7 +12,7 @@
 
 .navbar__monogram {
   height: 80px;
-  margin-left: -28px;
+  margin-left: -40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
-  height: 45px;
+  height: 46px;
   display: flex;
   align-items: center;
   padding: 0 14px;
@@ -152,7 +152,7 @@
 
   .navbar__monogram {
     height: 58px;
-    margin-left: -16px;
+    margin-left: -28px;
   }
 
   .navbar__resume {

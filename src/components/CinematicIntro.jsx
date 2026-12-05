@@ -8,9 +8,12 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
   const [filledCount, setFilledCount] = useState(0);
   const [showSkip, setShowSkip] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [isFlying, setIsFlying] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
   const timersRef = useRef([]);
+  const animationRef = useRef(null);
+  const flyingSourceRef = useRef(null);
   const exitingRef = useRef(false);
   const completedRef = useRef(false);
   const prevOverflowRef = useRef({ html: '', body: '' });
@@ -60,23 +63,89 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
-    timersRef.current = [
-      setTimeout(() => setFilledCount(1), 260),
-      setTimeout(() => setFilledCount(2), 590),
-      setTimeout(() => setFilledCount(3), 920),
-      setTimeout(() => setFilledCount(4), 1250),
-      setTimeout(() => setFilledCount(5), 1580),
-      setTimeout(() => setShowSkip(true), 600),
-      setTimeout(() => setFilledCount(6), 1910),
-      setTimeout(() => setFilledCount(7), 2240),
-      setTimeout(() => setFilledCount(8), 2570),
-      setTimeout(() => setFilledCount(9), 2900),
-      setTimeout(() => {
-        exitingRef.current = true;
-        onExitStartRef.current?.();
+    const startNormalExit = () => {
+      if (exitingRef.current || completedRef.current) return;
+      exitingRef.current = true;
+      onExitStartRef.current?.();
+
+      const source = document.querySelector('.intro-logo-stack');
+      const target = document.querySelector('.navbar__logo-img');
+      const sourceRect = source?.getBoundingClientRect();
+      const targetRect = target?.getBoundingClientRect();
+      const canFly =
+        source &&
+        target &&
+        sourceRect.width > 0 &&
+        sourceRect.height > 0 &&
+        targetRect.width > 0 &&
+        targetRect.top >= 0 &&
+        targetRect.bottom <= window.innerHeight;
+
+      if (!canFly) {
         setIsExiting(true);
-      }, 3300),
-      setTimeout(finishIntro, 3900),
+        timersRef.current.push(setTimeout(finishIntro, 600));
+        return;
+      }
+
+      const scale = (targetRect.width * 0.5) / (sourceRect.width * 0.501);
+      const sourceCenterX = (0.255 + 0.501 / 2) * sourceRect.width;
+      const sourceCenterY = (0.213 + 0.523 / 2) * sourceRect.height;
+      const targetCenterX = (0.256 + 0.5 / 2) * targetRect.width;
+      const targetCenterY = (0.208 + 0.528 / 2) * targetRect.height;
+      const translateX = targetRect.left + targetCenterX - (sourceRect.left + scale * sourceCenterX);
+      const translateY = targetRect.top + targetCenterY - (sourceRect.top + scale * sourceCenterY);
+
+      try {
+        animationRef.current = source.animate(
+          [
+            { transform: 'translate3d(0px, 0px, 0px) scale(1)', transformOrigin: 'top left' },
+            {
+              transform: `translate3d(${translateX}px, ${translateY}px, 0px) scale(${scale})`,
+              transformOrigin: 'top left',
+            },
+          ],
+          {
+            duration: 820,
+            easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+            fill: 'forwards',
+          },
+        );
+      } catch {
+        setIsExiting(true);
+        timersRef.current.push(setTimeout(finishIntro, 600));
+        return;
+      }
+
+      flyingSourceRef.current = source;
+      document.documentElement.classList.add('intro-flying');
+      setIsFlying(true);
+      setIsExiting(true);
+      timersRef.current.push(
+        setTimeout(() => {
+          document.documentElement.classList.remove('intro-flying');
+          document.documentElement.classList.add('intro-landing');
+          source.classList.add('intro-logo-stack--landing');
+        }, 700),
+      );
+      timersRef.current.push(
+        setTimeout(() => {
+          finishIntro();
+        }, 920),
+      );
+    };
+
+    timersRef.current = [
+      setTimeout(() => setFilledCount(1), 230),
+      setTimeout(() => setFilledCount(2), 500),
+      setTimeout(() => setFilledCount(3), 770),
+      setTimeout(() => setFilledCount(4), 1040),
+      setTimeout(() => setFilledCount(5), 1310),
+      setTimeout(() => setShowSkip(true), 450),
+      setTimeout(() => setFilledCount(6), 1580),
+      setTimeout(() => setFilledCount(7), 1850),
+      setTimeout(() => setFilledCount(8), 2120),
+      setTimeout(() => setFilledCount(9), 2390),
+      setTimeout(startNormalExit, 2700),
     ];
 
     const onKeyDown = (e) => {
@@ -96,6 +165,12 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       clearAllTimers();
+      animationRef.current?.cancel();
+      animationRef.current = null;
+      document.documentElement.classList.remove('intro-flying');
+      document.documentElement.classList.remove('intro-landing');
+      flyingSourceRef.current?.classList.remove('intro-logo-stack--landing');
+      flyingSourceRef.current = null;
       document.documentElement.style.overflow = prevOverflowRef.current.html;
       document.body.style.overflow = prevOverflowRef.current.body;
     };
@@ -111,11 +186,13 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
   return (
     <>
       <div
-        className={`intro-overlay ${isExiting ? 'intro-overlay--exit' : ''}`}
+        className={`intro-overlay ${isFlying ? 'intro-overlay--flying' : ''} ${
+          isExiting && !isFlying ? 'intro-overlay--exit' : ''
+        }`}
         role="presentation"
         aria-hidden="true"
       >
-        <div className={`intro-stage ${isExiting ? 'intro-stage--exit' : ''}`}>
+        <div className={`intro-stage ${isExiting && !isFlying ? 'intro-stage--exit' : ''}`}>
           <div className="intro-logo-stack">
             <img
               src="/intro/k.png?v=7"
