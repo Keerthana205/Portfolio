@@ -312,8 +312,8 @@
 
 @media (max-width: 768px) {
   .hero {
+    min-height: calc(100vh - 168px - var(--mobile-nav-height));
     min-height: calc(100svh - 168px - var(--mobile-nav-height));
-    min-height: calc(100dvh - 168px - var(--mobile-nav-height));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -369,8 +369,8 @@
 
 @media (max-width: 768px) and (max-height: 720px) {
   .hero {
+    min-height: calc(100vh - 156px - var(--mobile-nav-height));
     min-height: calc(100svh - 156px - var(--mobile-nav-height));
-    min-height: calc(100dvh - 156px - var(--mobile-nav-height));
     padding: 8px 0 12px;
   }
 }
