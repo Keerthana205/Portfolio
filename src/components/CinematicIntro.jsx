@@ -13,7 +13,6 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
 
   const timersRef = useRef([]);
   const animationRef = useRef(null);
-  const flyingSourceRef = useRef(null);
   const exitingRef = useRef(false);
   const completedRef = useRef(false);
   const prevOverflowRef = useRef({ html: '', body: '' });
@@ -30,6 +29,7 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
   const finishIntro = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
+    document.documentElement.classList.remove('intro-active', 'intro-flying', 'intro-landing');
     document.documentElement.style.overflow = prevOverflowRef.current.html;
     document.body.style.overflow = prevOverflowRef.current.body;
     setIsDone(true);
@@ -53,8 +53,10 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
       return undefined;
     }
 
+    let effectActive = true;
     exitingRef.current = false;
     completedRef.current = false;
+    document.documentElement.classList.add('intro-active');
 
     prevOverflowRef.current = {
       html: document.documentElement.style.overflow,
@@ -87,11 +89,11 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
         return;
       }
 
-      const scale = (targetRect.width * 0.5) / (sourceRect.width * 0.501);
+      const scale = (targetRect.width * 0.501) / (sourceRect.width * 0.501);
       const sourceCenterX = (0.255 + 0.501 / 2) * sourceRect.width;
       const sourceCenterY = (0.213 + 0.523 / 2) * sourceRect.height;
-      const targetCenterX = (0.256 + 0.5 / 2) * targetRect.width;
-      const targetCenterY = (0.208 + 0.528 / 2) * targetRect.height;
+      const targetCenterX = (0.255 + 0.501 / 2) * targetRect.width;
+      const targetCenterY = (0.213 + 0.523 / 2) * targetRect.height;
       const translateX = targetRect.left + targetCenterX - (sourceRect.left + scale * sourceCenterX);
       const translateY = targetRect.top + targetCenterY - (sourceRect.top + scale * sourceCenterY);
 
@@ -116,22 +118,60 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
         return;
       }
 
-      flyingSourceRef.current = source;
       document.documentElement.classList.add('intro-flying');
       setIsFlying(true);
       setIsExiting(true);
-      timersRef.current.push(
-        setTimeout(() => {
-          document.documentElement.classList.remove('intro-flying');
-          document.documentElement.classList.add('intro-landing');
-          source.classList.add('intro-logo-stack--landing');
-        }, 700),
-      );
-      timersRef.current.push(
-        setTimeout(() => {
-          finishIntro();
-        }, 920),
-      );
+
+      const flyAnimation = animationRef.current;
+      let landingStarted = false;
+      let fallbackTimer;
+      const startLanding = () => {
+        if (
+          !effectActive ||
+          landingStarted ||
+          completedRef.current ||
+          animationRef.current !== flyAnimation ||
+          flyAnimation.playState === 'idle'
+        ) {
+          return;
+        }
+
+        landingStarted = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          timersRef.current = timersRef.current.filter((timer) => timer !== fallbackTimer);
+        }
+        document.documentElement.classList.remove('intro-active', 'intro-flying');
+        document.documentElement.classList.add('intro-landing');
+        timersRef.current.push(setTimeout(finishIntro, 180));
+      };
+
+      try {
+        flyAnimation.finished.then(startLanding).catch(() => {});
+      } catch {
+        // The fallback timer completes the fly if the finished promise is unavailable.
+      }
+
+      fallbackTimer = setTimeout(() => {
+        if (
+          !effectActive ||
+          completedRef.current ||
+          animationRef.current !== flyAnimation ||
+          flyAnimation.playState === 'idle'
+        ) {
+          return;
+        }
+
+        if (flyAnimation.playState !== 'finished') {
+          try {
+            flyAnimation.finish();
+          } catch {
+            return;
+          }
+        }
+        startLanding();
+      }, 850);
+      timersRef.current.push(fallbackTimer);
     };
 
     timersRef.current = [
@@ -163,14 +203,12 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      effectActive = false;
       window.removeEventListener('keydown', onKeyDown);
       clearAllTimers();
       animationRef.current?.cancel();
       animationRef.current = null;
-      document.documentElement.classList.remove('intro-flying');
-      document.documentElement.classList.remove('intro-landing');
-      flyingSourceRef.current?.classList.remove('intro-logo-stack--landing');
-      flyingSourceRef.current = null;
+      document.documentElement.classList.remove('intro-active', 'intro-flying', 'intro-landing');
       document.documentElement.style.overflow = prevOverflowRef.current.html;
       document.body.style.overflow = prevOverflowRef.current.body;
     };
@@ -195,7 +233,7 @@ export default function CinematicIntro({ onComplete, onExitStart }) {
         <div className={`intro-stage ${isExiting && !isFlying ? 'intro-stage--exit' : ''}`}>
           <div className="intro-logo-stack">
             <img
-              src="/intro/k.png?v=7"
+              src="/intro/k.png?v=8"
               alt=""
               className={`intro-layer intro-layer--k ${showK ? 'intro-layer--visible' : ''}`}
             />

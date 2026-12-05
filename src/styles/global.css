@@ -75,12 +75,17 @@ body {
   border: 0;
 }
 
-html.intro-flying .navbar__logo-img {
-  opacity: 0;
+.navbar__logo-img {
+  transition: opacity 160ms ease;
 }
 
-.navbar__logo-img {
-  transition: opacity 220ms ease;
+html.intro-active .navbar__logo-img {
+  opacity: 0;
+  transition: none;
+}
+
+html.intro-flying .navbar__logo-img {
+  opacity: 0;
 }
 
 html.intro-flying .navbar__monogram,

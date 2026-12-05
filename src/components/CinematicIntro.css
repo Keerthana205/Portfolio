@@ -45,12 +45,7 @@
 }
 
 .intro-overlay--flying .intro-logo-stack {
-  transition: opacity 220ms ease;
-  will-change: transform, opacity;
-}
-
-.intro-logo-stack--landing {
-  opacity: 0;
+  will-change: transform;
 }
 
 .intro-layer {
