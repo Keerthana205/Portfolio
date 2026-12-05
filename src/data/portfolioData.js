@@ -2,6 +2,7 @@ export const SITE_META = {
   monogram: 'KD',
   nameFirst: 'Keerthana',
   nameLast: 'Devan',
+  statusBadge: 'Seeking a software development internship or entry-level role',
   eyebrow: 'B.TECH CSE — COLLEGE OF ENGINEERING CHERTHALA — 2027',
   heroLead: 'I turn ideas into thoughtfully engineered digital experiences.',
   heroSub:
@@ -55,7 +56,7 @@ export const ABOUT_TABS = [
       {
         id: 'secondary',
         title: 'Class 10 (SSLC)',
-        institution: 'NSS HS Panavally',
+        institution: 'NSS HSS Panavally',
         period: '2021',
         isPrimary: false,
       },

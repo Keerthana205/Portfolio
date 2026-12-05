@@ -25,7 +25,6 @@ export default function Skills() {
   const [cursorFading, setCursorFading] = useState(false);
   const timerRef = useRef(null);
   const sectionRef = useRef(null);
-  const wasIntersectingRef = useRef(false);
   const [subRef, subVisible] = useRevealOnScroll(0);
   const [filtersRef, filtersVisible] = useRevealOnScroll(0);
   const [pillRefs, pillVisible, pillDelays] = useRevealItems(SKILLS.length, 0);
@@ -68,7 +67,6 @@ export default function Skills() {
 
     const showFullInstantly = () => {
       hasShown = true;
-      wasIntersectingRef.current = true;
       clearTypingTimers();
       setTypedCount(HEADING_TEXT.length);
       setShowCursor(false);
@@ -78,7 +76,6 @@ export default function Skills() {
 
     const startTyping = () => {
       hasShown = true;
-      wasIntersectingRef.current = true;
       clearTypingTimers();
       setTypedCount(0);
       setShowCursor(true);
@@ -130,7 +127,6 @@ export default function Skills() {
     window.addEventListener('reveal:settle', handleSettle);
 
     return () => {
-      wasIntersectingRef.current = false;
       window.removeEventListener('reveal:settle', handleSettle);
       observer.disconnect();
       clearTypingTimers();

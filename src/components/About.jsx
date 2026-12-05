@@ -21,7 +21,6 @@ export default function About() {
   const [activeNodeIndex, setActiveNodeIndex] = useState(-1);
   const [lineProgress, setLineProgress] = useState(0);
   const timerRef = useRef(null);
-  const timelineRef = useRef(null);
   const timelineItemRefs = useRef([]);
   const tabRefs = useRef({});
 
@@ -231,7 +230,6 @@ export default function About() {
                   <span className="eyebrow about__card-eyebrow">{tab.eyebrow}</span>
                   {tab.timeline ? (
                     <ol
-                      ref={timelineRef}
                       className="about__timeline"
                       aria-label="Academic timeline"
                     >
