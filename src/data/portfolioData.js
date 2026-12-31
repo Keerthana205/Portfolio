@@ -75,10 +75,33 @@ export const ABOUT_TABS = [
 
 export const PROJECTS = [
   {
-    id: 'unix',
+    id: 'exply',
     number: '01',
-    title: 'UniX',
+    title: 'Exply',
     eyebrowLeft: 'PROJECT 01',
+    eyebrowRight: 'VS Code Extension',
+    description:
+      'A VS Code extension that helps Python beginners understand code, debug with progressive hints and practise concepts.',
+    tags: ['VS Code Extension', 'Python Learning', 'AI Tutoring'],
+    stack: 'TypeScript, React, Python, FastAPI, Supabase, Gemini',
+    highlights: [
+      'Interactive Code Explanations',
+      'Progressive Debugging Hints',
+      'Guided Concept Practice',
+    ],
+    previewImage: '/previews/exply.webp',
+    previewVideo: '/previews/exply.mp4',
+    previewWidth: 1280,
+    previewHeight: 586,
+    liveUrl: 'https://github.com/Keerthana205/Exply/releases/tag/v0.1.0',
+    liveLabel: 'Download',
+    repoUrl: 'https://github.com/Keerthana205/Exply',
+  },
+  {
+    id: 'unix',
+    number: '02',
+    title: 'UniX',
+    eyebrowLeft: 'PROJECT 02',
     eyebrowRight: 'E-Campus Platform',
     description:
       'A centralized campus platform connecting students through academic services, peer learning, and campus communities.',
@@ -93,9 +116,9 @@ export const PROJECTS = [
   },
   {
     id: 'skysense',
-    number: '02',
+    number: '03',
     title: 'SkySense',
-    eyebrowLeft: 'PROJECT 02',
+    eyebrowLeft: 'PROJECT 03',
     eyebrowRight: 'Weather Dashboard',
     description:
       'A weather dashboard that displays real-time weather conditions through a simple, interactive interface.',
@@ -114,9 +137,9 @@ export const PROJECTS = [
   },
   {
     id: 'signbridge',
-    number: '03',
+    number: '04',
     title: 'SignBridge',
-    eyebrowLeft: 'PROJECT 03',
+    eyebrowLeft: 'PROJECT 04',
     eyebrowRight: 'Accessibility & Inclusion',
     description:
       'An AI-powered interview platform designed to make interviews more accessible for deaf and hard-of-hearing individuals through sign language translation and real-time captions.',
@@ -129,29 +152,6 @@ export const PROJECTS = [
     previewHeight: 670,
     liveUrl: '',
     repoUrl: 'https://github.com/Akashvg2005/signbridge',
-  },
-  {
-    id: 'exply',
-    number: '04',
-    title: 'Exply',
-    eyebrowLeft: 'PROJECT 04',
-    eyebrowRight: 'VS Code Extension',
-    description:
-      'A VS Code extension that helps Python beginners understand code, debug with progressive hints and practise concepts.',
-    tags: ['VS Code Extension', 'Python Learning', 'AI Tutoring'],
-    stack: 'TypeScript, React, Python, FastAPI, Supabase, Gemini',
-    highlights: [
-      'Interactive Code Explanations',
-      'Progressive Debugging Hints',
-      'Guided Concept Practice',
-    ],
-    previewImage: '/previews/exply.webp',
-    previewVideo: '/previews/exply.mp4',
-    previewWidth: 1280,
-    previewHeight: 586,
-    liveUrl: 'https://github.com/Keerthana205/Exply/releases/tag/v0.1.0',
-    liveLabel: 'Download',
-    repoUrl: 'https://github.com/Keerthana205/Exply',
   },
 ];
 
