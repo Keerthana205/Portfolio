@@ -288,6 +288,10 @@
   object-position: center;
 }
 
+.work__mockup-img--top {
+  object-position: top center;
+}
+
 .work__mockup-footer {
   display: flex;
   justify-content: flex-end;

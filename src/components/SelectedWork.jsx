@@ -8,6 +8,7 @@ import './SelectedWork.css';
 function ProjectPreview({ project, phase, liveRegion = false }) {
   const hasLiveUrl = Boolean(project.liveUrl && project.liveUrl.startsWith('https://'));
   const hasRepoUrl = Boolean(project.repoUrl && project.repoUrl.startsWith('https://'));
+  const liveLabel = project.liveLabel || 'Live demo';
 
   const detailsClass =
     phase === 'exiting'
@@ -40,16 +41,32 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
                   isCurrent ? 'work__mockup-slide--active' : ''
                 } ${isCurrent && phase === 'entering' ? 'work__mockup-slide--reveal' : ''}`}
               >
-                {item.previewImage && (
-                  <img
-                    src={item.previewImage}
-                    alt={`${item.title} landing page preview`}
-                    width={item.previewWidth || 1200}
-                    height={item.previewHeight || 512}
-                    decoding="async"
-                    loading={itemIndex === 0 ? 'eager' : 'lazy'}
-                    className="work__mockup-img"
+                {item.previewVideo ? (
+                  <video
+                    src={item.previewVideo}
+                    poster={item.previewImage}
+                    width={item.previewWidth || 1280}
+                    height={item.previewHeight || 586}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    aria-label={`${item.title} demo video`}
+                    className="work__mockup-img work__mockup-img--top"
                   />
+                ) : (
+                  item.previewImage && (
+                    <img
+                      src={item.previewImage}
+                      alt={`${item.title} landing page preview`}
+                      width={item.previewWidth || 1200}
+                      height={item.previewHeight || 512}
+                      decoding="async"
+                      loading={itemIndex === 0 ? 'eager' : 'lazy'}
+                      className="work__mockup-img"
+                    />
+                  )
                 )}
               </div>
             );
@@ -105,12 +122,16 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
               {hasLiveUrl && (
                 <a
                   href={project.liveUrl}
-                  aria-label={`Open ${project.title} live demo`}
+                  aria-label={
+                    project.liveLabel
+                      ? `${project.liveLabel} ${project.title}`
+                      : `Open ${project.title} live demo`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="pill-btn pill-btn--dark work__cta"
                 >
-                  Live demo <ArrowUpRight size={15} strokeWidth={2} />
+                  {liveLabel} <ArrowUpRight size={15} strokeWidth={2} />
                 </a>
               )}
               {hasRepoUrl && (
