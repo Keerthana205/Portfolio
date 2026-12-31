@@ -83,7 +83,7 @@ export const PROJECTS = [
     description:
       'A VS Code extension that helps Python beginners understand code, debug with progressive hints and practise concepts.',
     tags: ['VS Code Extension', 'Python Learning', 'AI Tutoring'],
-    stack: 'TypeScript, React, Python, FastAPI, Supabase',
+    stack: 'TypeScript, React, FastAPI, Supabase',
     highlights: [
       'Interactive Code Explanations',
       'Progressive Debugging Hints',
