@@ -93,7 +93,7 @@ export const PROJECTS = [
     previewVideo: '/previews/exply.mp4',
     previewWidth: 1280,
     previewHeight: 586,
-    liveUrl: 'https://github.com/Keerthana205/Exply/releases/tag/v0.1.0',
+    liveUrl: 'https://github.com/Keerthana205/Exply/releases/latest',
     liveLabel: 'Download',
     repoUrl: 'https://github.com/Keerthana205/Exply',
   },
