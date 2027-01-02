@@ -5,10 +5,31 @@ import { useRevealItems, useRevealOnScroll, revealDelay } from '../hooks/useReve
 import { subscribeScrollFrame } from '../hooks/useScrollFrame';
 import './SelectedWork.css';
 
-function ProjectPreview({ project, phase, liveRegion = false }) {
+function ProjectPreview({ project, phase, liveRegion = false, isActive = true }) {
+  const videoRefs = useRef({});
   const hasLiveUrl = Boolean(project.liveUrl && project.liveUrl.startsWith('https://'));
   const hasRepoUrl = Boolean(project.repoUrl && project.repoUrl.startsWith('https://'));
   const liveLabel = project.liveLabel || 'Live demo';
+
+  useEffect(() => {
+    Object.entries(videoRefs.current).forEach(([id, video]) => {
+      if (!video) return;
+
+      if (isActive && id === project.id) {
+        if (video.currentTime !== 0) {
+          video.currentTime = 0;
+        }
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Playback may be blocked by browser autoplay/power-saving policies
+          });
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [project.id, isActive]);
 
   const detailsClass =
     phase === 'exiting'
@@ -43,11 +64,17 @@ function ProjectPreview({ project, phase, liveRegion = false }) {
               >
                 {item.previewVideo ? (
                   <video
+                    ref={(el) => {
+                      if (el) {
+                        videoRefs.current[item.id] = el;
+                      } else {
+                        delete videoRefs.current[item.id];
+                      }
+                    }}
                     src={item.previewVideo}
                     poster={item.previewImage}
                     width={item.previewWidth || 1280}
                     height={item.previewHeight || 586}
-                    autoPlay
                     loop
                     muted
                     playsInline
@@ -382,7 +409,7 @@ export default function SelectedWork() {
                       }`}
                     >
                       <div className="work__mobile-preview-inner">
-                        <ProjectPreview project={project} phase="idle" />
+                        <ProjectPreview project={project} phase="idle" isActive={isSelected} />
                       </div>
                     </div>
                   )}
